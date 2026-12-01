@@ -1,0 +1,18 @@
+@"
+# Python & uv
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Dati e artefatti binari (mai in Git, pesanti e inutili)
+data/
+artifacts/
+
+# Ambiente e IDE (.env contiene keys)
+.env
+.vscode/
+.idea/
+.DS_Store
+"@ | Set-Content -Path .gitignore -Encoding UTF8
