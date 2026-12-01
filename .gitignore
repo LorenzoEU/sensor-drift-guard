@@ -9,6 +9,7 @@ __pycache__/
 # Dati e artefatti binari (mai in Git, pesanti e inutili)
 data/
 artifacts/
+Learning.txt
 
 # Ambiente e IDE (.env contiene keys)
 .env
