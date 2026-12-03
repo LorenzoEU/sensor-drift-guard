@@ -1,0 +1,52 @@
+﻿services:
+  db:
+    image: postgres:16-alpine
+    container_name: rul-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: rul_guard
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d rul_guard"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rul-api
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/rul_guard
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./artifacts:/app/artifacts
+      - ./data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "if [ ! -f artifacts/champion_v1.joblib ]; then python -m src.core.train; fi &&
+      uvicorn src.api.main:app --host 0.0.0.0 --port 8000"
+
+  ui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rul-ui
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
+    command: streamlit run src/ui/app.py --server.address 0.0.0.0 --server.port 8501
+
+volumes:
+  pgdata:
