@@ -1,4 +1,4 @@
-﻿import logging
+import logging
 import time
 from contextlib import asynccontextmanager
 
@@ -27,7 +27,8 @@ async def lifespan(app: FastAPI):
 
     app.state.champion = joblib.load(champ_path)
     app.state.challenger = joblib.load(chall_path)
-    init_db()
+    if not getattr(app.state, "skip_init_db", False):
+        init_db()
     logger.info("Modelli champion_v1 e challenger_v2 caricati in memoria.")
     yield
 
@@ -126,8 +127,5 @@ def get_reference_samples(n: int = Query(default=5, ge=1, le=50)):
 
     df = pd.read_parquet(ref_path)
     sample_df = df.sample(n=min(n, len(df)))
-    records = [
-        {col: round(float(row[col]), 4) for col in FEATURE_COLS}
-        for _, row in sample_df.iterrows()
-    ]
+    records = [{col: round(float(row[col]), 4) for col in FEATURE_COLS} for _, row in sample_df.iterrows()]
     return {"samples": records}

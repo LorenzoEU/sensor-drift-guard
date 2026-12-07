@@ -1,4 +1,5 @@
-﻿import json
+import json
+
 import pandas as pd
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
@@ -15,11 +16,7 @@ except ImportError:
 
 
 def build_current_dataframe(db: Session, window_size: int = 100) -> pd.DataFrame:
-    stmt = (
-        select(PredictionLog)
-        .order_by(desc(PredictionLog.created_at))
-        .limit(window_size)
-    )
+    stmt = select(PredictionLog).order_by(desc(PredictionLog.created_at)).limit(window_size)
     logs = db.execute(stmt).scalars().all()
 
     if not logs:
@@ -73,10 +70,7 @@ def compute_drift_report(db: Session, window_size: int = 100) -> dict:
             score = float(value) if isinstance(value, (int, float)) else None
 
             is_p_value = any(k in method for k in ("p_value", "ks", "k-s", "chi", "z", "fisher", "mann"))
-            is_drifted = (
-                score is not None
-                and ((score < threshold) if is_p_value else (score > threshold))
-            )
+            is_drifted = score is not None and ((score < threshold) if is_p_value else (score > threshold))
 
             if is_drifted and col_name:
                 if col_name == "prediction":
@@ -94,5 +88,3 @@ def compute_drift_report(db: Session, window_size: int = 100) -> dict:
         "drifted_features": sorted(drifted_features),
         "n_drifted_features": len(drifted_features),
     }
-
-

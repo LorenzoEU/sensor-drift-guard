@@ -1,4 +1,5 @@
-﻿import os
+import os
+
 import requests
 import streamlit as st
 
@@ -7,11 +8,13 @@ API_URL = os.getenv("API_URL", "http://localhost:8000")
 st.set_page_config(page_title="Sensor RUL & Drift Guard", layout="wide")
 st.title("Sensor RUL & Drift Guard — Control Room")
 
-tab_infer, tab_drift, tab_shadow = st.tabs([
-    "1. Live Inference & Fault Simulator",
-    "2. Drift Guard (Evidently AI)",
-    "3. Shadow Deployment Leaderboard",
-])
+tab_infer, tab_drift, tab_shadow = st.tabs(
+    [
+        "1. Live Inference & Fault Simulator",
+        "2. Drift Guard (Evidently AI)",
+        "3. Shadow Deployment Leaderboard",
+    ]
+)
 
 with tab_infer:
     st.subheader("Simulazione Telemetria Motore Turbofan")
@@ -28,12 +31,25 @@ with tab_infer:
     with col_unit:
         unit_id = st.text_input("Engine Unit ID", value="engine-FD001-042")
 
-    default_sample = st.session_state.get("sample", {
-        "s_2": 642.35, "s_3": 1589.70, "s_4": 1400.60, "s_7": 554.36,
-        "s_8": 2388.06, "s_9": 9046.19, "s_11": 47.47, "s_12": 521.66,
-        "s_13": 2388.02, "s_14": 8138.62, "s_15": 8.4195, "s_17": 392.0,
-        "s_20": 39.06, "s_21": 23.4190,
-    })
+    default_sample = st.session_state.get(
+        "sample",
+        {
+            "s_2": 642.35,
+            "s_3": 1589.70,
+            "s_4": 1400.60,
+            "s_7": 554.36,
+            "s_8": 2388.06,
+            "s_9": 9046.19,
+            "s_11": 47.47,
+            "s_12": 521.66,
+            "s_13": 2388.02,
+            "s_14": 8138.62,
+            "s_15": 8.4195,
+            "s_17": 392.0,
+            "s_20": 39.06,
+            "s_21": 23.4190,
+        },
+    )
 
     st.markdown("**Iniezione Staratura / Degrado Sensori (Drift Simulator)**")
     degradation_pct = st.slider(
@@ -72,13 +88,13 @@ with tab_infer:
                 samples = samples_res.json()["samples"]
                 ruls = []
                 for idx, s in enumerate(samples):
-                    batch_payload = {"unit_id": f"fleet-unit-{idx+1:02d}", **s}
+                    batch_payload = {"unit_id": f"fleet-unit-{idx + 1:02d}", **s}
                     for crit_sensor in ["s_4", "s_11", "s_14"]:
                         batch_payload[crit_sensor] = round(float(batch_payload[crit_sensor]) * factor, 4)
                     r = requests.post(f"{API_URL}/predict", json=batch_payload, timeout=10)
                     if r.ok:
                         ruls.append(r.json()["predicted_rul"])
-                st.success(f"Inviate {len(ruls)} predizioni (shift {degradation_pct:+.1f}%). RUL medio: {sum(ruls)/len(ruls):.1f} cicli.")
+                st.success(f"Inviate {len(ruls)} predizioni (shift {degradation_pct:+.1f}%). RUL medio: {sum(ruls) / len(ruls):.1f} cicli.")
             else:
                 st.error(f"Errore /samples: {samples_res.text}")
 
@@ -112,9 +128,6 @@ with tab_shadow:
             c2.metric("RUL Medio Champion", f"{s['avg_champion_rul']} cicli")
             c3.metric("RUL Medio Challenger", f"{s['avg_challenger_rul']} cicli")
             c4.metric("Delta Assoluto Medio", f"{s['mean_abs_delta_rul']} cicli")
-            st.write(
-                f"**Latenza Media:** Champion {s['avg_champion_latency_ms']} ms | "
-                f"Challenger {s['avg_challenger_latency_ms']} ms"
-            )
+            st.write(f"**Latenza Media:** Champion {s['avg_champion_latency_ms']} ms | Challenger {s['avg_challenger_latency_ms']} ms")
         else:
             st.warning(res.json().get("detail", "Nessun dato disponibile"))

@@ -1,4 +1,4 @@
-#Sovrascrive metriche/modelli già create
+# Sovrascrive metriche/modelli già create
 
 import json
 import logging
@@ -22,10 +22,7 @@ CMAPSS_URLS = [
     "https://raw.githubusercontent.com/jiaxiang-cheng/CMAPSS-RUL/master/CMAPSSData/train_FD001.txt",
 ]
 
-RAW_COLUMNS = (
-    ["unit_nr", "time_cycles", "setting_1", "setting_2", "setting_3"]
-    + [f"s_{i}" for i in range(1, 22)]
-)
+RAW_COLUMNS = ["unit_nr", "time_cycles", "setting_1", "setting_2", "setting_3"] + [f"s_{i}" for i in range(1, 22)]
 
 
 def download_dataset(dest_path: Path) -> Path:
@@ -57,8 +54,8 @@ def train_pipeline() -> dict:
     raw_path = download_dataset(settings.data_dir / "train_FD001.txt")
     df = load_and_prepare(raw_path, settings.rul_clip_max)
 
-    splitter = GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=42) 
-    train_idx, val_idx = next(splitter.split(df, df["RUL"], groups=df["unit_nr"])) #Mantiene le unità distinte divise
+    splitter = GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=42)
+    train_idx, val_idx = next(splitter.split(df, df["RUL"], groups=df["unit_nr"]))  # Mantiene le unità distinte divise
 
     train_df = df.iloc[train_idx].reset_index(drop=True)
     val_df = df.iloc[val_idx].reset_index(drop=True)
@@ -104,7 +101,7 @@ def train_pipeline() -> dict:
         "n_val_rows": len(val_df),
     }
 
-    #Salva i due stimatori negli artifact in .joblib e reference data in partquet
+    # Salva i due stimatori negli artifact in .joblib e reference data in partquet
     settings.artifacts_dir.mkdir(parents=True, exist_ok=True)
     joblib.dump(champion, settings.artifacts_dir / "champion_v1.joblib")
     joblib.dump(challenger, settings.artifacts_dir / "challenger_v2.joblib")
