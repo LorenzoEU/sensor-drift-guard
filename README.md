@@ -61,7 +61,6 @@ sensor-drift-guard/
 ├── .github/workflows/ci.yml   # Pipeline CI: Ruff, Pytest Model Gate, Docker Build
 
 ├── src/
-
 │   ├── api/                   # FastAPI app, lifespan, endpoint e schemi Pydantic
 │   ├── core/                  # Configurazione, modelli SQLAlchemy, pipeline di training
 │   ├── monitoring/            # Motore di analisi drift con Evidently AI
