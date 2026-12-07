@@ -1,8 +1,11 @@
 import math
-from pydantic import BaseModel, Field, field_validator
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class SensorReadingRequest(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+
     unit_id: str = Field(default="engine-001", max_length=64)
     s_2: float = Field(..., description="LPC outlet temperature (R)")
     s_3: float = Field(..., description="HPC outlet temperature (R)")
@@ -19,7 +22,7 @@ class SensorReadingRequest(BaseModel):
     s_20: float = Field(..., description="HPT coolant bleed (lbm/s)")
     s_21: float = Field(..., description="LPT coolant bleed (lbm/s)")
 
-    #Intercetta campi prima di validazione
+    # Intercetta campi prima di validazione
     @field_validator("*", mode="before")
     @classmethod
     def reject_nan_or_inf(cls, value, info):
@@ -29,7 +32,8 @@ class SensorReadingRequest(BaseModel):
             raise ValueError(f"Il sensore {info.field_name} contiene NaN o Inf.")
         return value
 
-#Definisce i campi del predittore
+
+# Definisce i campi del predittore
 class PredictionResponse(BaseModel):
     unit_id: str
     predicted_rul: float
