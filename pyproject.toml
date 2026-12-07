@@ -1,4 +1,4 @@
-﻿[project]
+[project]
 name = "sensor-drift-guard"
 version = "0.1.0"
 description = "Predictive Maintenance RUL & Data Drift Monitoring System"
@@ -31,7 +31,7 @@ dev = [
 package = false
 
 [tool.ruff]
-line-length = 100
+line-length = 150
 target-version = "py312"
 
 [tool.ruff.lint]
